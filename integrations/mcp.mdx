@@ -31,6 +31,80 @@ https://lightloop.app/mcp
   </Step>
 </Steps>
 
+## Setup by app
+
+Menu names change often. If a step below doesn't match what you see, follow the generic steps above.
+
+<Tabs>
+  <Tab title="Claude">
+    Works in Claude on the web, Claude Desktop and Cowork. Custom connectors are available on every plan, including Free (one custom connector).
+
+    **Pro, Max and Free plans**
+
+    1. Go to **Customize › Connectors**.
+    2. Click **+ Add**, then **Add custom connector**.
+    3. Name it `LightLoop` and enter `https://lightloop.app/mcp`. Click **Continue**.
+    4. Leave the detected authentication settings as they are and click **Continue**. Under **Authentication**, choose **Sign in now**, then click **Add**.
+    5. Sign in to LightLoop and choose **Allow**. The return address shown should be `claude.ai`.
+    6. In a chat, click **+** › **Connectors** and make sure LightLoop is switched on.
+
+    **Team and Enterprise plans**
+
+    An Owner adds the connector once in **Organization settings › Connectors**: click **Add**, hover over **Custom**, select **Web**, then follow steps 3 and 4 above. Each person then opens **Customize › Connectors**, finds LightLoop and clicks **Connect** to sign in with their own LightLoop account.
+
+    <Note>
+      Don't choose **Use your own OAuth client**. LightLoop doesn't issue client IDs or secrets. If sign-in fails, remove the connector and add it again with **OAuth client** set to **Register automatically**.
+    </Note>
+  </Tab>
+  <Tab title="ChatGPT">
+    Custom MCP servers are added as plugins in ChatGPT on the web. Your plan and workspace settings decide whether you can add one; on Business and Enterprise workspaces an admin may need to allow it first.
+
+    1. Open **Plugins** in ChatGPT.
+    2. Select **+**, then **Add custom MCP server**.
+    3. Name it `LightLoop`. Under **Connection**, enter the server URL `https://lightloop.app/mcp`.
+    4. Set authentication to **OAuth**. Leave any client ID and secret fields empty.
+    5. Review the risk warning, select **I understand and want to continue**, then **Create as a plugin**.
+    6. Install the plugin, then sign in to LightLoop and choose **Allow** when asked. The return address should belong to ChatGPT or OpenAI.
+    7. In a chat, type `@` and pick LightLoop.
+
+    ChatGPT asks you to confirm each change (creating playlists, slides or schedules, and changing what's on a feed). Looking things up doesn't need confirming.
+  </Tab>
+  <Tab title="Claude Code">
+    Add the connector from your terminal:
+
+    ```bash
+    claude mcp add --transport http lightloop https://lightloop.app/mcp
+    ```
+
+    Add `--scope user` to make it available in every project, not just the current one.
+
+    Then start Claude Code, run `/mcp`, select **lightloop** and sign in. Your browser opens LightLoop's sign-in page; the return address is `localhost`.
+  </Tab>
+  <Tab title="VS Code">
+    With GitHub Copilot in VS Code:
+
+    1. Run **MCP: Add Server** from the Command Palette (⇧⌘P / Ctrl+Shift+P).
+    2. Choose **HTTP** and enter `https://lightloop.app/mcp`.
+    3. Enter `lightloop` as the server ID and choose a global (user) configuration.
+    4. Accept the trust prompt, then sign in to LightLoop and choose **Allow** when asked.
+  </Tab>
+  <Tab title="Other apps">
+    Most MCP clients that support remote servers with OAuth sign-in work. Apps that use an `mcp.json` file (such as Cursor) need only the URL:
+
+    ```json
+    {
+      "mcpServers": {
+        "lightloop": {
+          "url": "https://lightloop.app/mcp"
+        }
+      }
+    }
+    ```
+
+    Some clients also want a transport type. Use `"type": "http"` (also called streamable HTTP). Don't add an `Authorization` header or client credentials; the app signs in with OAuth the first time it connects.
+  </Tab>
+</Tabs>
+
 ## Example requests
 
 - "Make a playlist called Sunday, Dec 7 with these two songs and Romans 8:28-30 in NIV." (Paste the lyrics.)
