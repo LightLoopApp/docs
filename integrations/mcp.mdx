@@ -1,0 +1,108 @@
+---
+title: "AI Agents (MCP)"
+description: "Connect Claude, ChatGPT or any AI app that supports MCP connectors, and manage your playlists, slides and screens by asking."
+---
+
+LightLoop has a built-in **MCP connector**. MCP (Model Context Protocol) is the open standard AI apps use to work with other services. Once connected, your AI assistant can build playlists, create songs, Bible passages and sermon slides, put playlists on your screens and schedule them, all from a conversation.
+
+<Note>
+  You need an AI app that supports **custom (remote) MCP connectors**, such as Claude or ChatGPT. Some apps offer custom connectors only on certain plans.
+</Note>
+
+## Connector address
+
+```text
+https://lightloop.app/mcp
+```
+
+## Connecting
+
+<Steps>
+  <Step title="Add a custom connector">
+    In your AI app's settings, open **Connectors** (sometimes called **Integrations** or **MCP servers**) and add a custom connector with the address above. No client ID or secret is needed; leave those fields empty.
+  </Step>
+  <Step title="Sign in to LightLoop">
+    Your AI app opens LightLoop's sign-in page. Sign in with Google or your team email, then review what the agent will be able to do and choose **Allow**.
+
+    The page shows where you'll be sent back to (for example `claude.ai`). Only allow it if that matches the app you're connecting from.
+  </Step>
+  <Step title="Start asking">
+    Back in your AI app, try "What's on each of my screens right now?" to check that it works.
+  </Step>
+</Steps>
+
+## Example requests
+
+- "Make a playlist called Sunday, Dec 7 with these two songs and Romans 8:28-30 in NIV." (Paste the lyrics.)
+- "Turn these sermon notes into slides and add them to Sunday's playlist." Mark scripture with brackets, e.g. `[John 3:16]`, and the verse text is filled in.
+- "Show the Youth Night playlist in the Lobby every Wednesday from 6 to 8pm."
+- "Take the Christmas playlist off all the feeds and put New Year on instead."
+- "Make slides for these four memory verses in NIrV for the Kids Wing."
+
+## What agents can do
+
+| Tool | What it does |
+| --- | --- |
+| `get_workspace` | Who you're signed in as, your permissions, timezone and default Bible translation |
+| `list_feeds` | Your feeds and the playlists on each |
+| `list_playlists`, `get_playlist` | Playlists and their items |
+| `search_media` | Search the media library by name or type |
+| `list_schedules` | Playlist schedules and the feeds they target |
+| `lookup_bible` | Verse text, without saving anything |
+| `create_playlist` | A new, empty playlist (not on any screen yet) |
+| `add_to_playlist` | Append existing media to a playlist |
+| `create_song` | Song slides from lyrics. Paragraphs become slides; ChordPro or chords-over-lyrics are kept as chord charts with the key detected |
+| `create_bible_passage` | One slide per verse, in your default Bible theme |
+| `create_sermon` | Sermon slides from notes; `[Reference]` paragraphs become scripture slides |
+| `show_playlist_on_feed` | Put a playlist on a feed's screens |
+| `remove_playlist_from_feed` | Take a playlist off a feed (the playlist is kept) |
+| `schedule_playlist` | Schedule a playlist on feeds, once or weekly |
+
+### Bible references
+
+Use references like `John 3:16`, `Psalm 23:1-6` or `Romans 8:28-30; Philippians 4:6-7`. A range must stay within one chapter, and a request can include up to 40 verses. Agents use your workspace's default translation unless you name one (for example NIV, NASB, AMP or BSB).
+
+### Lyrics and licensing
+
+Agents create song slides from lyrics you provide. Only display lyrics you're licensed to use, for example under your CCLI license.
+
+## What agents can't do
+
+- Delete media or playlists
+- Change your team, account, billing or connected services
+- See your Google, Canva or Planning Center passwords or tokens
+- Upload large video files (bring media in through the dashboard, Google Drive, Canva or Planning Center, then ask the agent to use it)
+
+## Permissions and safety
+
+- **Team permissions apply.** An agent acts as the person who connected it. If a team member can't edit feeds, neither can their assistant.
+- **Screens update live.** Anything added to a playlist that's on a feed appears on those screens within seconds. LightLoop tells agents to check with you before changing what a feed shows, and many AI apps also ask you to approve each action.
+- **Sign-in is OAuth with PKCE.** The agent never sees your password. LightLoop stores only hashes of the agent's tokens, and access tokens expire after an hour.
+
+## Disconnecting
+
+Every connected agent is listed in **Settings › Connected Apps** in the LightLoop dashboard, labelled **AI agent**. Select **Disconnect** to cut it off immediately. You can also remove the connector in your AI app.
+
+## For developers
+
+The connector is a standard remote MCP server (Streamable HTTP transport):
+
+- **Endpoint:** `https://lightloop.app/mcp`
+- **Protected resource metadata:** `https://lightloop.app/.well-known/oauth-protected-resource`
+- **Authorization server metadata:** `https://lightloop.app/.well-known/oauth-authorization-server`
+- **Client registration:** Dynamic Client Registration (`POST /api/oauth/register`), or a Client ID Metadata Document URL as `client_id`. Public clients only; PKCE (S256) is required.
+- **Redirect URIs:** https, `http://localhost` / `127.0.0.1` (any port), or a private-use scheme.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="My AI app says it can't connect">
+    Check the address is exactly `https://lightloop.app/mcp`, and that your AI app supports remote MCP connectors with OAuth sign-in.
+  </Accordion>
+  <Accordion title="The agent says I don't have permission">
+    The agent has the same permissions as your LightLoop account. Ask the workspace owner to give you the permission it needs (for example **Edit feeds**) in **Team**.
+  </Accordion>
+  <Accordion title="The agent stopped working after a while">
+    You may have disconnected it in **Connected Apps**, or been removed from the workspace. Remove the connector in your AI app and add it again to sign in.
+  </Accordion>
+</AccordionGroup>

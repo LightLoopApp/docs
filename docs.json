@@ -100,7 +100,8 @@
               "integrations/google-calendar",
               "integrations/youversion",
               "integrations/kidddo",
-              "integrations/osc"
+              "integrations/osc",
+              "integrations/mcp"
             ]
           }
         ]
